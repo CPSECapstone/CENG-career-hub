@@ -184,6 +184,7 @@
   transition: filter 150ms ease;
 }
 
+/* move everything below to opportunity listings component */
 .sort-button,
 .next-button,
 .previous-button {
@@ -228,7 +229,6 @@
   background: #15563f;
 }
 
-/* CARDS */
 .cards {
   display: grid;
   gap: 29px;
@@ -307,7 +307,7 @@
   cursor: pointer;
 }
 
-/* PAGE FOOTER - maybe make separate component */
+/* PAGE FOOTER */
 .pagination {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -389,6 +389,7 @@
   width: auto;
   padding: 0 10px;
 }
+/* ===end=== */
 
 @layer base {
   /* Default: light mode */

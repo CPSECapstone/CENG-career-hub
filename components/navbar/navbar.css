@@ -25,14 +25,9 @@
 .nav-links .active {
   color: #bd8b13;
 }
-
 .nav-links a:hover {
   color: white;
 }
-.nav-links .active {
-  color: #bd8b13;
-}
-
 .nav-links button {
   border: 0;
   color: #fff;

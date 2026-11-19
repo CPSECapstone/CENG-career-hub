@@ -1,5 +1,3 @@
-//import "@components/chat-priormsg/chat-priormsg.css";
-
 export default function ChatPriorMsg() {
   const items: string[] = [
     "Item 1",

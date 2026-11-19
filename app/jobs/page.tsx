@@ -1,5 +1,16 @@
 import OpportunityListings from "@/components/opportunity-listings/opportunity-listings";
+import Navbar from "@/components/navbar/navbar";
 
 export default function Jobs() {
-  return <OpportunityListings page="jobs" />;
+  return (
+    <div>
+      <div className="cover-photo">
+        <Navbar />
+        <div className="page-header">
+          <h1>Jobs</h1>
+        </div>
+        <OpportunityListings page="jobs" />
+      </div>
+    </div>
+  );
 }

@@ -10,7 +10,6 @@ import {
   MapPin,
 } from "lucide-react";
 
-import Navbar from "@/components/navbar/navbar";
 import SearchBar, {
   type SearchFilters,
 } from "@/components/search-bar/search-bar";
@@ -19,6 +18,7 @@ import SideFilter, {
 } from "@/components/side-filter/side-filter";
 import DetailsOverlay from "@/components/details-overlay/details-overlay";
 import { createClient } from "@/lib/supabase/client";
+import "./opportunity-listings.css";
 
 type PageType = "jobs" | "events";
 
@@ -481,12 +481,6 @@ export default function OpportunityListings({
   return (
     <div>
       <div className="cover-photo">
-        <Navbar />
-
-        <div className="page-header">
-          <h1>{isJobs ? "Jobs" : "Events"}</h1>
-        </div>
-
         <div className="flex justify-center">
           <SearchBar
             locations={availableLocations}

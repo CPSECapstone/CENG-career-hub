@@ -9,7 +9,7 @@ import {
 	Clock3,
 	MapPin,
 } from "lucide-react";
-
+import Navbar from "../navbar/navbar";
 import SearchBar, {
 	type SearchFilters,
 } from "@/components/search-bar/search-bar";
@@ -450,6 +450,10 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 	return (
 		<div>
 			<div className="cover-photo">
+				<Navbar />
+				<div className="page-header">
+					<h1>{isJobs ? "Jobs" : "Events"}</h1>
+				</div>
 				<div className="flex justify-center">
 					<SearchBar
 						locations={availableLocations}
@@ -462,7 +466,7 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 				</div>
 			</div>
 			<div className="events-content flex items-start gap-8 max-w-7xl mx-auto px-4">
-				<aside className="w-72 shrink-0 sticky top-6">
+				<aside className="w-72 shrink-0 sticky top-6 mt-4">
 					<SideFilter
 						page={page}
 						locations={availableLocations}

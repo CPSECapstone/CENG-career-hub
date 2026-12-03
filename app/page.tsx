@@ -1,7 +1,7 @@
 "use client";
 import Navbar from "@/components/navbar/navbar";
 import ChatShell from "@/components/chatbox/chat-shell";
-
+import OpportunityListings from "@/components/opportunity-listings/opportunity-listings";
 export default function Home() {
 	return (
 		<main className="min-h-screen flex flex-col items-center bg-white text-black">

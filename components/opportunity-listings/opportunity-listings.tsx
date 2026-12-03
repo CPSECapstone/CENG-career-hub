@@ -449,8 +449,31 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 
 	return (
 		<div>
-			<div className="events-content">
-				<div className="events-results">
+			<div className="cover-photo">
+				<div className="flex justify-center">
+					<SearchBar
+						locations={availableLocations}
+						categories={availableCategories}
+						onSearch={handleSearch}
+						placeholder={
+							isJobs ? "Job Title or Company" : "Club or Event Name"
+						}
+					/>
+				</div>
+			</div>
+			<div className="events-content flex items-start gap-8 max-w-7xl mx-auto px-4">
+				<aside className="w-72 shrink-0 sticky top-6">
+					<SideFilter
+						page={page}
+						locations={availableLocations}
+						majors={majorOptions}
+						categories={categoryOptions}
+						datePostedOptions={datePostedOptions}
+						filters={sidebarFilters}
+						onChange={handleSidebarChange}
+					/>
+				</aside>
+				<div className="events-results flex-1 min-w-0">
 					<div className="flex items-start justify-between mt-8 ml-2 mr-2 mb-4">
 						<p className="text-dark-gray text-md">
 							Showing{" "}

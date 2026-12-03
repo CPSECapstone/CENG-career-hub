@@ -9,10 +9,8 @@ export default function Jobs() {
 				<div className="page-header">
 					<h1>Jobs</h1>
 				</div>
-				<div>Search Bar go here</div>
 			</div>
 			<div className="events-content">
-				<p>Side Filter go here</p>
 				<OpportunityListings page="jobs" />
 			</div>
 		</div>

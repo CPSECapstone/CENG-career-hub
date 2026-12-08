@@ -55,7 +55,7 @@ function studentEmailIsValid(email: string): string {
   if (!email?.endsWith("@calpoly.edu")) {
     throw new Error("Please use your Cal Poly email address.");
   }
-  return email.toLowerCase();
+  return email;
 }
 
 //signs up a student with the given email address
@@ -81,7 +81,7 @@ export async function studentSignUp(auth: StudentAuth, email: string): Promise<P
   } catch (error) {
     throw new Error(userErrorMessages(error, "Sign up failed. Please try again."));
   }
-  throw new Error("Failed to send the email code. Please try again.");
+  throw new Error("Failed to send the sign up email code. Please try again.");
 }
 
 //this handles the sign-in code and also creates account (then auto logs in with new created account)
@@ -123,7 +123,7 @@ export async function studentSignIn(auth: StudentAuth, email: string): Promise<P
   } catch (error) {
     throw new Error( userErrorMessages(error, "Failed to sign in at this time. Please try again shortly."));
   }
-  throw new Error("Failed to send the email code. Please try again.");
+  throw new Error("Failed to send the sign in email code. Please try again.");
 }
 //this handles the sign-in code
 export async function finishStudentSignIn(auth: StudentAuth, code: string): Promise<void> {

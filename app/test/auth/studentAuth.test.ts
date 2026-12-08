@@ -1,16 +1,18 @@
-import { mock } from "node:test";
-import {studentSignUp, finishStudentSignUp, studentSignIn, finishStudentSignIn } from "../../auth/login-sign-up-logic/student-auth";
-import {  describe, expect, it, vi } from "vitest";
+
+import {StudentAuth, studentSignUp, finishStudentSignUp, studentSignIn, finishStudentSignIn } from "../../auth/login-sign-up-logic/student-auth";
+import { beforeEach,  describe, expect, it, vi } from "vitest";
 
 describe("studentAuth", () => {
-  
-  const mockAuth = {
-    signUp: vi.fn().mockResolvedValue({ nextStep: { signUpStep: "CONFIRM_SIGN_UP" } }),
-    signIn: vi.fn().mockResolvedValue({ nextStep: { signInStep: "DONE" } }),
-    confirmSignUp: vi.fn().mockResolvedValue({ nextStep: { signUpStep: "COMPLETE_AUTO_SIGN_IN" } }),
-    confirmSignIn: vi.fn().mockResolvedValue({ nextStep: { signInStep: "DONE" } }),
-    autoSignIn: vi.fn().mockResolvedValue({ nextStep: { signInStep: "DONE" } }),
-  };
+  let mockAuth: StudentAuth;
+  beforeEach(()=>{
+    mockAuth = {
+      signUp: vi.fn().mockResolvedValue({ nextStep: { signUpStep: "CONFIRM_SIGN_UP" } }),
+      signIn: vi.fn().mockResolvedValue({ nextStep: { signInStep: "CONFIRM_SIGN_IN_WITH_EMAIL_CODE" } }),
+      confirmSignUp: vi.fn().mockResolvedValue({ nextStep: { signUpStep: "COMPLETE_AUTO_SIGN_IN" } }),
+      confirmSignIn: vi.fn().mockResolvedValue({ nextStep: { signInStep: "DONE" } }),
+      autoSignIn: vi.fn().mockResolvedValue({ nextStep: { signInStep: "DONE" } }),
+    };
+  });
   //sign up unit tests
 
   it("Signs Up User with Valid Email", async () => {
@@ -18,7 +20,7 @@ describe("studentAuth", () => {
     await studentSignUp(mockAuth,"signUp@calpoly.edu");
 
     expect(mockAuth.signUp).toHaveBeenCalledWith({
-      email: "aharr113@calpoly.edu",
+      username: "signUp@calpoly.edu",
       options: {
         userAttributes: { email: "signUp@calpoly.edu"},
         autoSignIn: { authFlowType: "USER_AUTH" },
@@ -31,7 +33,7 @@ describe("studentAuth", () => {
   it("rejects a non-Cal Poly email", async () => {
     await expect(
       studentSignUp(mockAuth, "person@gmail.com"),
-    ).rejects.toThrow("Please use your university email address");
+    ).rejects.toThrow("Please use your Cal Poly email address.");
 
     expect(mockAuth.signUp).not.toHaveBeenCalled();
   });
@@ -59,8 +61,8 @@ describe("studentAuth", () => {
 
   it("rejects login for a student without an account", async () => {
     const userNotFound = new Error("User does not exist");
-    userNotFound.name = "UsernotfoundException";
-    mockAuth.signIn.mockRejectedValueOnce(userNotFound)
+    userNotFound.name = "UserNotFoundException";
+    vi.mocked(mockAuth.signIn).mockRejectedValueOnce(userNotFound);
     await expect(
       studentSignIn(mockAuth, "notuser@calpoly.edu"),
     ).rejects.toThrow("No account found for this email. Please sign up first.");
@@ -89,7 +91,7 @@ describe("studentAuth", () => {
   it("Rejects an invalid sign up code", async () =>{
     const invalidCode = new Error("Invalid Verification Code");
     invalidCode.name = "CodeMismatchException";
-    mockAuth.confirmSignUp.mockRejectedValueOnce(invalidCode);
+    vi.mocked(mockAuth.confirmSignUp).mockRejectedValueOnce(invalidCode);
     await expect(finishStudentSignUp(mockAuth, "signUp@calpoly.edu", "badcode")).rejects.toThrow("The code you entered is incorrect. Please try again.");
   });
 });

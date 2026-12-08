@@ -61,7 +61,7 @@ export default function SearchBar({
 	const hasFilters = Boolean(query || location || category);
 
 	return (
-		<form className="search-bar" role="search" onSubmit={handleSubmit}>
+		<form className="search-bar mb-4" role="search" onSubmit={handleSubmit}>
 			<input
 				value={query}
 				onChange={(event) => setQuery(event.target.value)}

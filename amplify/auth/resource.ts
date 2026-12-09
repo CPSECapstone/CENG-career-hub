@@ -6,13 +6,13 @@ import { postConfirmation } from "./post-confirmation/resource";
 import { preSignUp } from "./pre-sign-up/resource";
 
 export const auth = defineAuth({
-  loginWith: {
-    email: {
-      otpLogin: true,
-    },
-  },
-  triggers: {
-    preSignUp,
-    postConfirmation,
-  },
+	loginWith: {
+		email: {
+			otpLogin: true,
+		},
+	},
+	triggers: {
+		preSignUp,
+		postConfirmation,
+	},
 });

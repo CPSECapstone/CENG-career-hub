@@ -6,6 +6,7 @@ import {
 	confirmSignUp,
 	signIn,
 	signUp,
+	getCurrentUser,
 } from "aws-amplify/auth";
 
 //determines which auth function to call
@@ -13,6 +14,9 @@ export type PendingStudentAuth = {
 	email: string;
 	mode: "signIn" | "signUp";
 };
+
+export type FinishSignUpResult = "signedIn" | "confirmedNeedsSignIn";
+
 //names the item for the browser (so we know which type of code we're expecting)
 export const PENDING_STUDENT_AUTH_KEY = "student-auth";
 
@@ -23,6 +27,7 @@ export type StudentAuth = {
 	signIn: typeof signIn;
 	confirmSignIn: typeof confirmSignIn;
 	autoSignIn: typeof autoSignIn;
+	getCurrentUser: typeof getCurrentUser;
 };
 
 //reconnects the amplify functions to the StudentAuth functions
@@ -32,6 +37,7 @@ export const amplifyStudentAuth: StudentAuth = {
 	confirmSignUp,
 	confirmSignIn,
 	autoSignIn,
+	getCurrentUser,
 };
 
 //converts the many amplify error messages to user friendly messages
@@ -101,25 +107,49 @@ export async function studentSignUp(
 }
 
 //this handles the sign-in code and also creates account (then auto logs in with new created account)
+
 export async function finishStudentSignUp(
 	auth: StudentAuth,
 	email: string,
 	code: string
-): Promise<void> {
+): Promise<FinishSignUpResult> {
 	try {
 		const { nextStep } = await auth.confirmSignUp({
 			username: email,
 			confirmationCode: code.trim(),
 		});
 
-		if (nextStep.signUpStep === "COMPLETE_AUTO_SIGN_IN") {
+		if (nextStep.signUpStep === "DONE") {
+			return "confirmedNeedsSignIn";
+		}
+
+		if (nextStep.signUpStep !== "COMPLETE_AUTO_SIGN_IN") {
+			throw new Error("Account confirmation could not be completed.");
+		}
+
+		try {
 			const { nextStep: autoSignInNextStep } = await auth.autoSignIn();
+
 			if (autoSignInNextStep.signInStep === "DONE") {
-				return;
+				return "signedIn";
 			}
+
+			return "confirmedNeedsSignIn";
+		} catch (error) {
+			if (error instanceof Error && error.name === "AutoSignInException") {
+				try {
+					await auth.getCurrentUser();
+					return "signedIn";
+				} catch {
+					return "confirmedNeedsSignIn";
+				}
+			}
+
+			throw error;
 		}
 	} catch (error) {
-		console.error("Raw post-signup error: ", error);
+		console.error("Raw post-signup error:", error);
+
 		throw new Error(
 			userErrorMessages(
 				error,

@@ -37,11 +37,25 @@ export default function ConfirmPage() {
 		if (!pending) {
 			return;
 		}
-		if (pending.mode == "signUp") {
-			await finishStudentSignUp(amplifyStudentAuth, pending.email, code);
-		} else {
-			await finishStudentSignIn(amplifyStudentAuth, code);
+
+		if (pending.mode === "signUp") {
+			const result = await finishStudentSignUp(
+				amplifyStudentAuth,
+				pending.email,
+				code
+			);
+
+			sessionStorage.removeItem(PENDING_STUDENT_AUTH_KEY);
+
+			router.replace(
+				result === "signedIn" ? "/" : "/auth/login?confirmed=1"
+			);
+
+			return;
 		}
+
+		await finishStudentSignIn(amplifyStudentAuth, code);
+
 		sessionStorage.removeItem(PENDING_STUDENT_AUTH_KEY);
 		router.replace("/");
 	}

@@ -16,7 +16,6 @@ import { Key } from "lucide-react";
 export default function ConfirmPage() {
 	const router = useRouter();
 	const [pending, setPending] = useState<PendingStudentAuth | null>(null);
-	const [code, setCode] = useState("");
 
 	//useEffect runs on first load of the page or on reload
 	useEffect(() => {
@@ -55,7 +54,7 @@ export default function ConfirmPage() {
 				buttonText="Sign Up"
 				fields={[
 					{
-						label: "Code",
+						label: "Enter Code",
 						Icon: Key,
 						type: "code",
 						customPlaceHolder: "Enter The Code Sent To Your Email",

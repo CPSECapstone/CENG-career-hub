@@ -1,5 +1,6 @@
 "use client";
 
+import { dataClient } from "@/lib/amplify/client";
 import { useEffect, useMemo, useState } from "react";
 import {
 	Bookmark,
@@ -20,6 +21,28 @@ import DetailsOverlay from "@/components/details-overlay/details-overlay";
 
 import "./opportunity-listings.css";
 
+const opportunityFields = [
+	"id",
+	"title",
+	"description",
+	"category",
+	"deadline",
+	"event_date",
+	"location",
+	"majors",
+	"major_source",
+	"application_url",
+	"created_at",
+] as const;
+
+const jobCategoryValues = new Set(["job", "internship", "co_op", "research"]);
+
+function matchesPageCategory(opportunity: Opportunity, page: PageType) {
+	const isJobCategory = jobCategoryValues.has(opportunity.category ?? "");
+
+	return page === "jobs" ? isJobCategory : !isJobCategory;
+}
+
 type PageType = "jobs" | "events";
 
 type Opportunity = {
@@ -30,7 +53,7 @@ type Opportunity = {
 	deadline: string | null;
 	event_date: string | null;
 	location: string | null;
-	majors: string[] | null;
+	majors: (string | null)[] | null;
 	major_source: string | null;
 	application_url: string | null;
 	created_at: string;
@@ -62,6 +85,13 @@ const emptySidebarFilters: SidebarFilters = {
 	categories: [],
 	datePosted: "All",
 };
+//typescript helper
+function validMajors(majors: Opportunity["majors"]): string[] {
+	return (majors ?? []).filter(
+		(major): major is string =>
+			typeof major === "string" && major.trim() !== ""
+	);
+}
 
 function formatDate(value: string | null) {
 	if (!value) return "date not listed";
@@ -233,52 +263,46 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 			setLoading(true);
 			setLoadError("");
 
-			const supabase = createClient();
-
-			let query = supabase
-				.from("opportunities")
-				.select(
-					"id, title, description, category, deadline, event_date, location, majors, major_source, application_url, created_at"
-				)
-				.eq("is_active", true);
-
-			if (page === "jobs") {
-				query = query.in("category", [
-					"job",
-					"internship",
-					"co_op",
-					"research",
-				]);
-			} else {
-				query = query.or(
-					"category.is.null,category.not.in.(job,internship,co_op,research)"
+			try {
+				const { data, errors } = await dataClient.models.opportunities.list(
+					{
+						filter: {
+							is_active: { eq: true },
+						},
+						selectionSet: opportunityFields,
+					}
 				);
-			}
 
-			const { data, error } = await query.order("created_at", {
-				ascending: false,
-			});
+				if (!active) return;
 
-			if (!active) return;
+				if (errors?.length) {
+					console.error(errors);
+					setLoadError("Couldn't load opportunities right now.");
+					return;
+				}
 
-			if (error) {
+				const visible = (data ?? []).filter(
+					(opportunity) =>
+						matchesPageCategory(opportunity, page) &&
+						isStillVisible(opportunity, page) &&
+						!isUnrelatedEmail(opportunity)
+				);
+
+				setOpportunities(visible);
+			} catch (error) {
 				console.error(error);
-				setLoadError("Couldn't load opportunities right now.");
-				setLoading(false);
-				return;
+
+				if (active) {
+					setLoadError("Couldn't load opportunities right now.");
+				}
+			} finally {
+				if (active) {
+					setLoading(false);
+				}
 			}
-
-			const visible = ((data || []) as Opportunity[]).filter(
-				(opportunity) =>
-					isStillVisible(opportunity, page) &&
-					!isUnrelatedEmail(opportunity)
-			);
-
-			setOpportunities(visible);
-			setLoading(false);
 		}
 
-		loadOpportunities();
+		void loadOpportunities();
 
 		return () => {
 			active = false;
@@ -313,8 +337,7 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 		const counts = new Map<string, number>();
 
 		opportunities.forEach((opportunity) => {
-			const uniqueMajors = new Set(opportunity.majors || []);
-
+			const uniqueMajors = new Set(validMajors(opportunity.majors));
 			uniqueMajors.forEach((major) => {
 				const cleanedMajor = major.trim();
 
@@ -367,8 +390,7 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 			const title = opportunity.title.toLowerCase();
 			const location = opportunity.location || "";
 			const category = formatCategory(opportunity.category);
-			const majors = opportunity.majors || [];
-
+			const majors = validMajors(opportunity.majors);
 			const searchQuery = searchFilters.query.trim().toLowerCase();
 			const sidebarQuery = sidebarFilters.query.trim().toLowerCase();
 

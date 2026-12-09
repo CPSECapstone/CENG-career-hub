@@ -103,9 +103,6 @@ export default function AuthForm({
 
 				{/* Error & Success Messages */}
 				{error && <p className="mt-6 text-center text-red-600">{error}</p>}
-				{success && (
-					<p className="mt-6 text-center text-green">{success}</p>
-				)}
 
 				{/* Submit button */}
 				<div className="mt-8 flex justify-center">

@@ -14,16 +14,12 @@ describe("studentAuth", () => {
 			signUp: vi
 				.fn()
 				.mockResolvedValue({ nextStep: { signUpStep: "CONFIRM_SIGN_UP" } }),
-			signIn: vi
-				.fn()
-				.mockResolvedValue({
-					nextStep: { signInStep: "CONFIRM_SIGN_IN_WITH_EMAIL_CODE" },
-				}),
-			confirmSignUp: vi
-				.fn()
-				.mockResolvedValue({
-					nextStep: { signUpStep: "COMPLETE_AUTO_SIGN_IN" },
-				}),
+			signIn: vi.fn().mockResolvedValue({
+				nextStep: { signInStep: "CONFIRM_SIGN_IN_WITH_EMAIL_CODE" },
+			}),
+			confirmSignUp: vi.fn().mockResolvedValue({
+				nextStep: { signUpStep: "COMPLETE_AUTO_SIGN_IN" },
+			}),
 			confirmSignIn: vi
 				.fn()
 				.mockResolvedValue({ nextStep: { signInStep: "DONE" } }),

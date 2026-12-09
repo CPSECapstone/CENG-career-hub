@@ -51,6 +51,8 @@ function userErrorMessages(error: unknown, defaultError: string): string {
 		case "TooManyRequestsException":
 		case "LimitExceededException":
 			return "Too many attempts. Please wait a few minutes before trying again.";
+		case "UserAlreadyAuthenticatedException":
+			return "You are already signed in.";
 		default:
 			return defaultError;
 	}
@@ -117,6 +119,7 @@ export async function finishStudentSignUp(
 			}
 		}
 	} catch (error) {
+		console.error("Raw post-signup error: ", error);
 		throw new Error(
 			userErrorMessages(
 				error,
@@ -145,6 +148,7 @@ export async function studentSignIn(
 			return { email: validEmail, mode: "signIn" };
 		}
 	} catch (error) {
+		console.error("Raw sign-in error:", error);
 		throw new Error(
 			userErrorMessages(
 				error,
@@ -168,6 +172,7 @@ export async function finishStudentSignIn(
 			return;
 		}
 	} catch (error) {
+		console.error("Raw sign-in error:", error);
 		throw new Error(
 			userErrorMessages(
 				error,

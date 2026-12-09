@@ -1,4 +1,5 @@
 "use client";
+import { dataClient } from "@/lib/amplify/client";
 import Navbar from "@/components/navbar/navbar";
 import SearchBar from "@/components/search-bar/search-bar";
 import {
@@ -16,8 +17,21 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { createClient } from "@/lib/supabase/client";
+
 import DetailsOverlay from "@/components/details-overlay/details-overlay";
+const opportunityFields = [
+  "id",
+  "title",
+  "organization",
+  "location",
+  "deadline",
+  "event_date",
+  "created_at",
+  "description",
+  "category",
+  "majors",
+  "application_url",
+] as const;
 
 type Job = {
   id: number;
@@ -107,21 +121,16 @@ export default function Job() {
 
   useEffect(() => {
     async function loadOpportunities() {
-      const supabase = createClient();
-
-      const { data, error } = await supabase
-        .from("opportunities")
-        .select(
-          "id, title, description, category, deadline, location, application_url, created_at",
-        )
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error(error);
-        setLoadError("couldn't load opportunities right now");
-        return;
-      }
+      
+      try{
+        const {data, errors }= await dataClient.models.opportunities.list({
+          filter:{
+            is_active : {eq: true},
+          },
+          selectionSet : opportunityFields,
+        });
+        
+      
 
       const formattedJobs = data.map((opportunity) => {
         const location = opportunity.location || "location not listed";
@@ -148,8 +157,11 @@ export default function Job() {
       });
 
       setJobs(formattedJobs);
+    }catch(error){
+      console.error(error);
+      setLoadError("Couldn't load opportunities right now.");
     }
-
+  }
     loadOpportunities();
   }, []);
 

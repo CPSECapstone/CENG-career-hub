@@ -62,6 +62,7 @@ export default function DetailsOverlay({
 		>
 			<section
 				className="details-overlay"
+				data-cy="details-overlay"
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="details-overlay-title"
@@ -69,6 +70,7 @@ export default function DetailsOverlay({
 			>
 				<button
 					className="details-overlay-close"
+					data-cy="details-overlay-btn"
 					type="button"
 					onClick={onClose}
 					aria-label={`Close ${type.toLowerCase()} details`}

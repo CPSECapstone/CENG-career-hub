@@ -72,6 +72,7 @@ export default function SearchBar({
 			<div className="select-control">
 				<button
 					className="dropdown-trigger"
+					data-cy="location-dropdown"
 					type="button"
 					onClick={() =>
 						setOpenDropdown(
@@ -88,6 +89,7 @@ export default function SearchBar({
 						{locations.length ? (
 							locations.map((option) => (
 								<button
+									data-cy="locations"
 									key={option}
 									type="button"
 									onClick={() => selectLocation(option)}
@@ -105,6 +107,7 @@ export default function SearchBar({
 			<div className="select-control">
 				<button
 					className="dropdown-trigger"
+					data-cy="category-dropdown"
 					type="button"
 					onClick={() =>
 						setOpenDropdown(
@@ -121,6 +124,7 @@ export default function SearchBar({
 						{categories.length ? (
 							categories.map((option) => (
 								<button
+									data-cy="categories"
 									key={option}
 									type="button"
 									onClick={() => selectCategory(option)}

@@ -47,7 +47,7 @@ export default function AuthForm({
 
     try {
       await onSubmit(email);
-      setSuccess(`Check your email to fully ${title}`);
+      setSuccess(`Check your email for a ${title} code`);
       setEmail("");
     } catch (err) {
       setError(err instanceof Error ? err.message : `${title} failed.`);

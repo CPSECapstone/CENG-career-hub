@@ -1,8 +1,7 @@
-import { createServerClient } from "@supabase/ssr";
+/*import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
 
-/* Commented out authentication while we develop frontend (-Morgan) */
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -76,4 +75,4 @@ export async function updateSession(request: NextRequest) {
   // of sync and terminate the user's session prematurely!
 
   return supabaseResponse;
-}
+}*/

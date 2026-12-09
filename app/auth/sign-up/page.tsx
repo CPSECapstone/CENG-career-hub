@@ -1,17 +1,18 @@
 "use client";
 import AuthForm from "@/components/auth-form/auth-form";
 import Navbar from "@/components/navbar/navbar";
-import { studentMagicLink } from "@/app/auth/login-sign-up-logic/magic-link";
-import { createClient } from "@/lib/supabase/client";
-import { Mail, Lock } from "lucide-react";
+import {PENDING_STUDENT_AUTH_KEY, amplifyStudentAuth, studentSignUp } from "@/app/auth/login-sign-up-logic/student-auth";
+import {useRouter} from "next/navigation";
+import { Mail } from "lucide-react";
 
 
 
 export default function Signup() {
-  
+  const router = useRouter();
   async function handleSignUp(email: string): Promise<void> {
-    const supabase = createClient();
-    await studentMagicLink(supabase.auth, email, true);
+    const pending = await studentSignUp(amplifyStudentAuth, email);
+    sessionStorage.setItem(PENDING_STUDENT_AUTH_KEY, JSON.stringify(pending));
+    router.push("/auth/confirm");
   }
 
 

@@ -1,6 +1,6 @@
 //student login/signup logic
 
-import type{
+import {
   autoSignIn,
   confirmSignIn,
   confirmSignUp,
@@ -13,6 +13,9 @@ export type PendingStudentAuth = {
   email: string;
   mode: "signIn" | "signUp";
 };
+//names the item for the browser (so we know which type of code we're expecting)
+export const PENDING_STUDENT_AUTH_KEY ="student-auth";
+
 // so we can isolate auth logic and mock easier in tests
 export type StudentAuth = {
   signUp: typeof signUp;
@@ -20,6 +23,15 @@ export type StudentAuth = {
   signIn: typeof signIn;
   confirmSignIn: typeof confirmSignIn;
   autoSignIn: typeof autoSignIn;
+};
+
+//reconnects the amplify functions to the StudentAuth functions
+export const amplifyStudentAuth: StudentAuth = {
+  signUp,
+  signIn,
+  confirmSignUp,
+  confirmSignIn,
+  autoSignIn,
 };
 
 

@@ -80,7 +80,15 @@
 @layer components {
 	.cover-photo {
 		width: 100%;
-		height: 100%;
+		min-height: 100dvh;
+		color: #fff;
+		background:
+			linear-gradient(#12202bb5, #10201bbc),
+			url("/images/cal-poly-slo.png") center 49% / cover;
+	}
+	.cover-photo-small {
+		width: 100%;
+		min-height: 50dvh;
 		color: #fff;
 		background:
 			linear-gradient(#12202bb5, #10201bbc),

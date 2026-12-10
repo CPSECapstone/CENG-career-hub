@@ -471,7 +471,7 @@ export default function OpportunityListings({ page }: { page: PageType }) {
 
 	return (
 		<div>
-			<div className="cover-photo">
+			<div className="cover-photo-small">
 				<Navbar />
 				<div className="page-header">
 					<h1>{isJobs ? "Jobs" : "Events"}</h1>

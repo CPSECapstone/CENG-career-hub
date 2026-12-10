@@ -6,7 +6,7 @@ export default function Home() {
 	return (
 		<main className="min-h-screen flex flex-col items-center bg-white text-black">
 			<div className="flex-1 w-full flex flex-col gap-20 items-center">
-				<div className="cover-photo">
+				<div className="cover-photo-small">
 					<Navbar />
 					<div className="page-header">
 						<h1> Welcome, [Name]! </h1>

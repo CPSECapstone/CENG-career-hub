@@ -12,7 +12,7 @@ import {
 //determines which auth function to call
 export type PendingStudentAuth = {
 	email: string;
-	mode: "signIn" | "signUp";
+	mode: "Log In" | "Sign Up";
 };
 
 export type FinishSignUpResult = "signedIn" | "confirmedNeedsSignIn";
@@ -96,7 +96,7 @@ export async function studentSignUp(
 			},
 		});
 		if (nextStep.signUpStep === "CONFIRM_SIGN_UP") {
-			return { email: validEmail, mode: "signUp" };
+			return { email: validEmail, mode: "Sign Up" };
 		}
 	} catch (error) {
 		throw new Error(
@@ -175,7 +175,7 @@ export async function studentSignIn(
 			},
 		});
 		if (nextStep.signInStep === "CONFIRM_SIGN_IN_WITH_EMAIL_CODE") {
-			return { email: validEmail, mode: "signIn" };
+			return { email: validEmail, mode: "Log In" };
 		}
 	} catch (error) {
 		console.error("Raw sign-in error:", error);

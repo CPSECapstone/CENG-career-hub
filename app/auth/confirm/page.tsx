@@ -16,6 +16,7 @@ import { Key } from "lucide-react";
 export default function ConfirmPage() {
 	const router = useRouter();
 	const [pending, setPending] = useState<PendingStudentAuth | null>(null);
+	const [title, setTitle] = useState("");
 
 	//useEffect runs on first load of the page or on reload
 	useEffect(() => {
@@ -38,7 +39,7 @@ export default function ConfirmPage() {
 			return;
 		}
 
-		if (pending.mode === "signUp") {
+		if (pending.mode === "Sign Up") {
 			const result = await finishStudentSignUp(
 				amplifyStudentAuth,
 				pending.email,
@@ -64,8 +65,8 @@ export default function ConfirmPage() {
 		<div>
 			<Navbar />
 			<AuthForm
-				title="Sign Up"
-				buttonText="Sign Up"
+				title={pending ? pending.mode : "Enter code"}
+				buttonText={pending ? pending.mode : "Enter code"}
 				fields={[
 					{
 						label: "Enter Code",

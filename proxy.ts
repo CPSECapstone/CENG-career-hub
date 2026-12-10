@@ -1,20 +1,33 @@
-import { updateSession } from "@/lib/supabase/proxy";
-import { type NextRequest } from "next/server";
+// proxy.ts
+import { fetchAuthSession } from "aws-amplify/auth/server";
+import { NextRequest, NextResponse } from "next/server";
+import { runWithAmplifyServerContext } from "@/lib/amplify/server";
 
 export async function proxy(request: NextRequest) {
-	return await updateSession(request);
+	const response = NextResponse.next();
+
+	const authenticated = await runWithAmplifyServerContext({
+		nextServerContext: { request, response },
+		operation: async (contextSpec) => {
+			try {
+				const session = await fetchAuthSession(contextSpec);
+
+				return Boolean(
+					session.tokens?.accessToken && session.tokens?.idToken
+				);
+			} catch {
+				return false;
+			}
+		},
+	});
+
+	if (!authenticated) {
+		return NextResponse.redirect(new URL("/auth/login", request.url));
+	}
+
+	return response;
 }
 
 export const config = {
-	matcher: [
-		/*
-		 * Match all request paths except:
-		 * - _next/static (static files)
-		 * - _next/image (image optimization files)
-		 * - favicon.ico (favicon file)
-		 * - images - .svg, .png, .jpg, .jpeg, .gif, .webp
-		 * Feel free to modify this pattern to include more paths.
-		 */
-		"/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-	],
+	matcher: ["/protected/:path*"],
 };

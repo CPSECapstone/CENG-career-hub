@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "@fontsource/figtree/400.css";
 import "@fontsource/figtree/600.css";
 import "./globals.css";
+import ConfigureAmplify from "@/components/ConfigureAmplify";
 
 const defaultUrl = process.env.VERCEL_URL
 	? `https://${process.env.VERCEL_URL}`
@@ -21,7 +22,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<html lang="en" suppressHydrationWarning>
-			<body suppressHydrationWarning>{children}</body>
+			<body>
+				<ConfigureAmplify />
+				{children}
+			</body>
 		</html>
 	);
 }

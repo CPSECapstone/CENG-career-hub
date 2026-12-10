@@ -1,18 +1,25 @@
 import { redirect } from "next/navigation";
-
-import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { getCurrentUser } from "aws-amplify/auth/server";
+import { runWithAmplifyServerContext } from "@/lib/amplify/server";
 import { InfoIcon } from "lucide-react";
-import { Suspense } from "react";
+
+export const dynamic = "force-dynamic";
 
 async function UserDetails() {
-	const supabase = await createClient();
-	const { data, error } = await supabase.auth.getClaims();
-
-	if (error || !data?.claims) {
+	try {
+		const user = await runWithAmplifyServerContext({
+			nextServerContext: { cookies },
+			operation: (contextSpec) => getCurrentUser(contextSpec),
+		});
+		return JSON.stringify(
+			{ userId: user.userId, username: user.username },
+			null,
+			2
+		);
+	} catch {
 		redirect("/auth/login");
 	}
-
-	return JSON.stringify(data.claims, null, 2);
 }
 
 export default function ProtectedPage() {
@@ -28,9 +35,7 @@ export default function ProtectedPage() {
 			<div className="flex flex-col gap-2 items-start">
 				<h2 className="font-bold text-2xl mb-4">Your user details</h2>
 				<pre className="text-xs font-mono p-3 rounded border max-h-32 overflow-auto">
-					<Suspense>
-						<UserDetails />
-					</Suspense>
+					<UserDetails />
 				</pre>
 			</div>
 		</div>
